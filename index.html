@@ -6,6 +6,44 @@
 <title>Frederico Santos</title>
 <link rel="preload" as="image" href="images/home.jpg">
 <script src="js/transitions.js"></script>
+<script>
+/* iPhone / iPad only: start the page scrolled down so the photo shows under Safari's top bar
+   (see "photo under Safari's top bar" in the styles). Other devices are untouched. */
+(function () {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios && !/[?&]iostest\b/.test(location.search)) return;
+  const html = document.documentElement;
+  html.classList.add("ios-under");
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  // how far to tuck the photo under the top bar: the toolbars' height (large minus small
+  // viewport), and never less than 140px so the bar is always covered
+  function under() {
+    const probe = (h) => {
+      const el = document.createElement("div");
+      el.style.cssText = `position:absolute;top:0;width:0;visibility:hidden;height:${h}`;
+      document.body.appendChild(el);
+      const v = el.getBoundingClientRect().height; el.remove(); return v;
+    };
+    return Math.max(140, Math.round(probe("100lvh") - probe("100svh")) + 20);
+  }
+  let amount = 0;
+  function place(remeasure) {
+    if (remeasure || !amount) { amount = under(); html.style.setProperty("--under", amount + "px"); }
+    window.scrollTo(0, amount);
+  }
+  document.addEventListener("DOMContentLoaded", () => place(true));
+  addEventListener("load", () => place(false));
+  addEventListener("pageshow", () => place(false));
+  addEventListener("orientationchange", () => setTimeout(() => place(true), 350));
+
+  // lock swipe-scrolling (taps, and the swipe through projects, still work); the menu is exempt
+  document.addEventListener("touchmove", (e) => {
+    if (!e.target.closest(".menu")) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
 <style>
   :root {
     /* Desktop is built on the Figma frame (1440 × 900): 1 design px = var(--u),
@@ -171,6 +209,16 @@
     }
     body.is-active .projects { transform: none; }
   }
+
+  /* ---------- iPhone / iPad: photo under Safari's top bar ----------
+     Safari only draws a page under its top bar once the page has scrolled. So on iOS the photo
+     layer is taller than the screen by --under, the page starts scrolled down by that much
+     (script in <head>), and the text layer is pinned so it doesn't move. Swipe-scrolling is
+     locked in the script, so the page can't be dragged back to show the dark strip. */
+  html.ios-under, html.ios-under body { height: auto; }
+  html.ios-under body { min-height: calc(100lvh + var(--under, 160px)); overflow: visible; }
+  html.ios-under .bg { height: calc(100lvh + var(--under, 160px)); }
+  html.ios-under .page { position: fixed; top: 0; left: 0; right: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     :root { --fade: .01s; }
