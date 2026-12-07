@@ -150,12 +150,14 @@
     transition: color .3s var(--ease);
   }
   .project.is-active { color: var(--fg); }
+  /* VIEW ALL → the category's landing page. Phones only (desktop opens it by clicking the
+     category, and the desktop Figma has no link); hidden for categories without a page yet. */
   .projects__more {
-    display: inline-block; margin-top: 28px;
-    font-size: 13px; text-transform: uppercase; letter-spacing: .02em;
+    display: none; margin-top: 22px;
+    font-size: 14px; font-weight: 500; line-height: normal; text-transform: uppercase;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
   }
-  .projects__more:hover { opacity: .7; }
-  .projects__more { display: none; }   /* not in the Figma designs */
+  .projects__more:active { opacity: .6; }
 
   /* ---------- Opening scene: UI hidden until revealed ---------- */
   [data-intro] { transition: opacity .55s var(--ease); }
@@ -208,6 +210,8 @@
       top: 43.25%; min-width: 0; transform: translateY(8px);
     }
     body.is-active .projects { transform: none; }
+    .projects__more { display: inline-block; }
+    .projects__more[hidden] { display: none; }
   }
 
   /* ---------- iPhone / iPad: photo under Safari's top bar ----------
@@ -246,7 +250,7 @@
     <ul class="cats" id="cats" role="list"></ul>
     <div class="projects" id="projects" aria-live="polite">
       <ul class="projects__list" id="projectList" role="list"></ul>
-      <a class="projects__more" id="viewMore" href="#">View more</a>
+      <a class="projects__more" id="viewMore" href="#">View all</a>
     </div>
   </div>
 </div>
@@ -405,6 +409,7 @@ function renderProjects() {
     listEl.appendChild(li);
   });
   viewMore.href = activeCat.href;
+  viewMore.hidden = !/\.html$/.test(activeCat.href);   // only categories that have a page
 }
 
 function select(i) {
