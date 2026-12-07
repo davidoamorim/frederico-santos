@@ -31,9 +31,11 @@
   button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
 
   /* ---------- Backgrounds ---------- */
-  /* full-screen height (lvh), not just the visible area, so on iPhone Safari the photo
-     also runs underneath the floating toolbars instead of stopping above them */
-  .bg { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; }
+  /* Not position: fixed: iPhone Safari (iOS 26) won't draw fixed layers under its floating
+     toolbars and paints a flat colour there instead. As normal page content at the full
+     screen height (lvh), the photo runs underneath the bottom toolbar. The page never
+     scrolls (body overflow: hidden), so this looks the same as fixed everywhere else. */
+  .bg { position: absolute; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; }
   .bg__layer {
     position: absolute; inset: 0; background-image: var(--img);
     background-size: cover; background-position: var(--pos, center);
