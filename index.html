@@ -31,7 +31,9 @@
   button:focus-visible, a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
 
   /* ---------- Backgrounds ---------- */
-  .bg { position: fixed; inset: 0; z-index: 0; }
+  /* full-screen height (lvh), not just the visible area, so on iPhone Safari the photo
+     also runs underneath the floating toolbars instead of stopping above them */
+  .bg { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; }
   .bg__layer {
     position: absolute; inset: 0; background-image: var(--img);
     background-size: cover; background-position: var(--pos, center);
