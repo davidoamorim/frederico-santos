@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Info — Frederico Santos</title>
+<script src="js/transitions.js"></script>
+<style>
+  /* Built from Figma: desktop "Frame 138" (1440 wide), mobile "Frame 76" (402 wide).
+     Desktop: 1 design px = var(--u), exact at 1440px and scaling with the window (same as editorial.html). */
+  :root {
+    --u: clamp(.8px, calc(100vw / 1440), 1.6px);
+    --pad: calc(32 * var(--u));
+    --bg: #f5f5f5;
+    --fg: #000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a, button { color: inherit; font: inherit; text-transform: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; }
+  a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+  img { display: block; }
+  ul { list-style: none; }
+
+  /* ---------- Header (same as editorial.html; nav all black here, as in Figma) ---------- */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    height: calc(54 * var(--u)); background: var(--bg);
+    font-size: calc(12 * var(--u)); font-weight: 500; line-height: normal; text-transform: uppercase;
+    transform: translateY(0); transition: transform .45s cubic-bezier(.22, .61, .36, 1);
+  }
+  .header.is-hidden { transform: translateY(-100%); }
+  .header > * { position: absolute; top: calc(19 * var(--u)); white-space: nowrap; }
+  .header__links { right: var(--pad); display: flex; gap: calc(19 * var(--u)); }
+  .header__name { left: var(--pad); top: calc(16 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 700; }
+  .header__nav { left: 50%; transform: translateX(-50%); display: flex; gap: calc(19 * var(--u)); }
+  .header a { transition: opacity .25s; }
+  .header a:hover { opacity: .5; }
+  .header__menu { display: none; }
+  @media (prefers-reduced-motion: reduce) { .header { transition: none; } }
+
+  /* ---------- About ---------- */
+  .about { position: relative; padding: calc(515 * var(--u)) var(--pad) calc(56 * var(--u)); }
+
+  .intro {                         /* Figma: x 23, y 115, 454 wide, 14/20 */
+    position: absolute; left: calc(23 * var(--u)); top: calc(115 * var(--u));
+    width: calc(454 * var(--u));
+    font-size: calc(14 * var(--u)); line-height: calc(20 * var(--u)); font-weight: 500;
+    text-transform: uppercase; text-indent: calc(27 * var(--u));
+  }
+
+  .col { position: absolute; top: calc(107 * var(--u)); }
+  .col--agencies { left: calc(66.667% - 5 * var(--u)); }
+  .col--clients  { left: calc(83.333% + 21 * var(--u)); }
+  .col__label {
+    font-size: calc(9 * var(--u)); line-height: calc(11 * var(--u)); font-weight: 400;
+    text-transform: uppercase; opacity: .7; white-space: nowrap;
+  }
+  .col__list {
+    margin-top: calc(16 * var(--u));          /* list starts at y 134 */
+    font-size: calc(10 * var(--u)); line-height: 1.993; font-weight: 500; white-space: nowrap;
+  }
+
+  .portrait { width: calc(85 * var(--u)); height: calc(85 * var(--u)); object-fit: cover; }
+
+  .bio {                           /* Figma: y 644, full width, 9/13, 90% */
+    margin-top: calc(44 * var(--u));
+    font-size: calc(9 * var(--u)); line-height: calc(13 * var(--u)); font-weight: 500;
+    text-transform: uppercase; opacity: .9;
+  }
+  .bio p:first-child { text-indent: calc(18 * var(--u)); }
+  .bio .line { display: block; }               /* desktop: its own line */
+  .bio .split { display: inline; }             /* desktop: runs on in the paragraph */
+  .bio .coda { margin-top: calc(13 * var(--u)); }
+
+  /* ---------- Mobile menu (same as editorial.html) ---------- */
+  .menu {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(0, 0, 0, .92); color: #fff;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s;
+  }
+  .menu.is-open { opacity: 1; visibility: visible; transition: opacity .3s; }
+  .menu__top { display: flex; justify-content: space-between; padding: 12px 12px 0; }
+  .menu__name { font-size: 16px; font-weight: 700; text-transform: uppercase; }
+  .menu__close { font-size: 14px; font-weight: 500; text-transform: uppercase; }
+  .menu__list {
+    position: absolute; left: 12px; bottom: calc(24px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 34px;
+    font-size: 18px; font-weight: 500; text-transform: uppercase;
+  }
+  .menu__list a { opacity: .4; }
+  .menu__small { display: flex; gap: 16px; font-size: 14px; margin-top: 10px; }
+  .menu__small a { opacity: 1; }
+  .menu__small a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---------- Mobile (Figma 402 × 874, 1 design px = 1px) ---------- */
+  @media (max-width: 820px) {
+    :root { --u: 1px; --pad: 12px; }
+    .header { height: 43px; font-size: 14px; }
+    .header > * { top: 12px; }
+    .header__name { left: var(--pad); font-size: 16px; }
+    .header__links, .header__nav { display: none; }
+    .header__menu { display: block; right: var(--pad); }
+
+    .about { padding: 72px var(--pad) 48px; }
+    .intro { position: static; width: auto; max-width: 360px; text-indent: 16px; }
+
+    .cols { display: grid; grid-template-columns: calc(50% + 4px) 1fr; margin-top: 62px; }   /* labels at y 214 */
+    .col { position: static; }
+    .col__label { font-size: 9px; line-height: 11px; }
+    .col__list { margin-top: 16px; font-size: 10px; }
+
+    .portrait { width: 75px; height: 75px; margin: 154px 0 0 2px; }    /* Figma: x 14, y 554 */
+
+    .bio { margin: 16px 0 0 2px; max-width: 376px; font-size: 11px; line-height: 16px; }
+    .bio p:first-child { text-indent: 0; }
+    .bio p + p, .bio .coda { margin-top: 16px; }
+    .bio .line { display: inline; }            /* mobile: runs on in the paragraph */
+    .bio .split { display: block; margin-top: 16px; }   /* mobile: its own paragraph */
+  }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <a class="header__name" href="index.html">Frederico Santos</a>
+  <ul class="header__nav">
+    <li><a href="editorial.html">Editorial</a></li>
+    <li><a href="#">Campaign</a></li>
+    <li><a href="#">Testshoot</a></li>
+    <li><a href="#">E-Commerce</a></li>
+  </ul>
+  <span class="header__links"><a href="index.html#contact">Contact</a><a href="about.html" aria-current="page">Info</a></span>
+  <button class="header__menu" id="menuBtn" aria-haspopup="dialog">Menu</button>
+</header>
+
+<main class="about">
+  <h1 class="intro">I'm a fashion photographer and visual storyteller with more than 10 years' experience, working between Lisbon, Milan and Paris.</h1>
+
+  <div class="cols">
+    <section class="col col--agencies">
+      <h2 class="col__label">Agencies</h2>
+      <ul class="col__list">
+        <li>L’AGENCE MODELS</li>
+        <li>CENTRAL MODELS</li>
+        <li>NEXT WORLDWIDE</li>
+        <li>FACE PARIS</li>
+        <li>WOMEN PARIS</li>
+        <li>WONDERWALL MILANO</li>
+        <li>KARACTER AGENCY</li>
+        <li>ELITE LISBON</li>
+      </ul>
+    </section>
+    <section class="col col--clients">
+      <h2 class="col__label">Clients &amp; Publications</h2>
+      <ul class="col__list">
+        <li>VOGUE PORTUGAL</li>
+        <li>GQ KOREA</li>
+        <li>MARQUES´ALMEIDA</li>
+        <li>L’OFFICIEL BALTIC</li>
+        <li>ERNEST W.BAKER</li>
+        <li>FARFETCH</li>
+        <li>SCHÖN MAGAZINE!</li>
+      </ul>
+    </section>
+  </div>
+
+  <img class="portrait" src="images/about/portrait.png" alt="Frederico Santos" width="85" height="85" decoding="async">
+
+  <div class="bio">
+    <p>For more than a decade, I’ve worked across fashion, beauty, portraiture and commercial imagery — from intimate editorials to large-scale campaigns and e-commerce productions.</p>
+    <p>My approach sits somewhere between instinct and precision. I’m drawn to strong characters, natural gestures, considered light and images that retain a sense of imperfection. <span class="split">I like photographs that feel effortless, but are never accidental.</span></p>
+    <p>My relationship with photography started long before fashion. At sixteen, I began working as a photojournalist, an experience that taught me to observe before directing and to look for the story inside the image. That instinct has stayed with me ever since. <span class="line">Fashion eventually became the place where those ideas found their language.</span></p>
+    <p>Over the years, I’ve worked across editorial and commercial photography, collaborating with international brands, publications, agencies and creative teams. My experience also includes working as a Senior Photographer at Farfetch, where I developed imagery at scale and became increasingly interested in the relationship between photography, consistency and brand identity.</p>
+    <p>Today, I move between editorial, campaigns, lookbooks, portraiture and visual direction, adapting to each project without losing the perspective behind the camera, transforming what the next step will be.</p>
+    <p class="coda">I’m interested in people more than poses.<br>
+      In atmosphere more than perfection.<br>
+      In images that communicate something before they need to be explained.<br>
+      Photography, for me, is not about making things look beautiful.<br>
+      It’s about making them feel something.</p>
+  </div>
+</main>
+
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <div class="menu__top">
+    <a class="menu__name" href="index.html">Frederico Santos</a>
+    <button class="menu__close" id="menuClose">Close</button>
+  </div>
+  <ul class="menu__list">
+    <li><a href="editorial.html">Editorial</a></li>
+    <li><a href="#">Campaign</a></li>
+    <li><a href="#">Testshoot</a></li>
+    <li><a href="#">E-Commerce</a></li>
+    <li class="menu__small"><a href="index.html#contact">Contact</a><a href="about.html" aria-current="page">Info</a></li>
+  </ul>
+</div>
+
+<script>
+/* header hides on scroll down, slides in on scroll up (same as editorial.html) */
+const header = document.getElementById("header");
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  const y = Math.max(0, scrollY), dy = y - lastY;
+  if (Math.abs(dy) < 5) return;
+  if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+  else header.classList.toggle("is-hidden", dy > 0);
+  lastY = y;
+}, { passive: true });
+
+/* mobile menu */
+const menu = document.getElementById("menu");
+document.getElementById("menuBtn").addEventListener("click", () => menu.classList.add("is-open"));
+document.getElementById("menuClose").addEventListener("click", () => menu.classList.remove("is-open"));
+addEventListener("keydown", (e) => { if (e.key === "Escape") menu.classList.remove("is-open"); });
+</script>
+</body>
+</html>
