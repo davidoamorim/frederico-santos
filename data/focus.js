@@ -769,3 +769,8 @@ window.FOCUS = {"images/projects/diana-perdigao-lagence-lisboa/01.jpg":[0.259,0.
 "images/projects/yong-central-models/07.jpg":[0.487,0.141,1280,1600],
 "images/projects/yong-central-models/08.jpg":[0.528,0.165,1280,1600],
 "images/projects/zara-bicha-central-models/01.jpg":[0.504,0.112,1280,1600]};
+// Editorial homepage backgrounds; a 5th number zooms in (1.35 = 35% closer)
+window.FOCUS["images/editorial-web/gq-portugal-after-the-break.jpg"] = [0.74, 0.685, 2000, 1248, 1.35];
+window.FOCUS["images/editorial-web/gq-korea.jpg"] = [0.509, 0.369, 2000, 1248];
+window.FOCUS["images/editorial-web/icon-vogue-portugal.jpg"] = [0.61, 0.368, 2000, 1248];
+window.FOCUS["images/editorial-web/vogue-portugal-ponto-de-partida.jpg"] = [0.493, 0.243, 2000, 1248];
