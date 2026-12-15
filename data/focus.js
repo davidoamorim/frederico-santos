@@ -769,8 +769,15 @@ window.FOCUS = {"images/projects/diana-perdigao-lagence-lisboa/01.jpg":[0.259,0.
 "images/projects/yong-central-models/07.jpg":[0.487,0.141,1280,1600],
 "images/projects/yong-central-models/08.jpg":[0.528,0.165,1280,1600],
 "images/projects/zara-bicha-central-models/01.jpg":[0.504,0.112,1280,1600]};
-// Editorial homepage backgrounds; a 5th number zooms in (1.35 = 35% closer)
-window.FOCUS["images/editorial-web/gq-portugal-after-the-break.jpg"] = [0.74, 0.685, 2000, 1248, 1.35];
+// homepage Editorial photos and their phone versions
+window.FOCUS["images/editorial-grid/01-vogue-portugal-ponto-de-partida.jpg"] = [0.494, 0.115, 1050, 1400];
+window.FOCUS["images/editorial-grid/02-gq-portugal-after-the-break.jpg"] = [0.683, 0.756, 1087, 1400];
+window.FOCUS["images/editorial-grid/03-gq-korea-re-office.jpg"] = [0.486, 0.572, 933, 1400];
+window.FOCUS["images/editorial-grid/04-black-and-white-hat.jpg"] = [0.409, 0.119, 933, 1400];
+window.FOCUS["images/editorial-grid/05-sunset.jpg"] = [0.501, 0.271, 1081, 1400];
+window.FOCUS["images/editorial-grid/06-schon-magazine-tnuc.jpg"] = [0.361, 0.546, 1050, 1400];
+window.FOCUS["images/mobile/tnuc-schon.jpg"] = [0.372, 0.55, 1200, 1600];
 window.FOCUS["images/editorial-web/gq-korea.jpg"] = [0.509, 0.369, 2000, 1248];
 window.FOCUS["images/editorial-web/icon-vogue-portugal.jpg"] = [0.61, 0.368, 2000, 1248];
 window.FOCUS["images/editorial-web/vogue-portugal-ponto-de-partida.jpg"] = [0.493, 0.243, 2000, 1248];
+window.FOCUS["images/editorial-web/gq-portugal-after-the-break.jpg"] = [0.682, 0.685, 2000, 1248];

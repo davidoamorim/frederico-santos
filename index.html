@@ -76,7 +76,7 @@
   .bg { position: absolute; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; }
   .bg__layer {
     position: absolute; inset: 0; background-image: var(--img);
-    background-size: var(--size, cover); background-position: var(--pos, center);
+    background-size: cover; background-position: var(--pos, center);
     opacity: 0; transform: scale(1.03);
     transition: opacity var(--fade) var(--ease), transform 1.4s var(--ease);
   }
@@ -296,34 +296,28 @@ const INTRO = {
 
 const HOME_IMG = "images/intro/final-dscf0648.jpg";   // where the opening scene lands (striped scarf portrait)
 
-/* Portrait versions used on phones (from the Figma mobile frame). */
+/* Phones show a portrait photo instead of a wide one, so the whole look stays in frame
+   (filled in below for every project: its cover). */
 const MOBILE_SRC = {
   "images/home.jpg": "images/mobile/home.jpg",
   "images/intro/116.jpg": "images/mobile/tnuc-schon.jpg",
   "images/editorial-web/tnuc-schon.jpg": "images/mobile/tnuc-schon.jpg",
 };
-// crop a full-screen photo around its subject (data/focus.js): the face/subject sits at the
-// middle of the screen across, and 40% down, as far as the photo allows
+/* Editorial crop, from data/focus.js (where the face / subject is in each photo):
+   the subject is centred across, with the eyes about a third of the way down, like a magazine
+   page; never further than the photo allows. Photos without data stay centred. */
 function posFor(src) {
   const f = (window.FOCUS || {})[src];
   if (!f) return "";
-  const [fx, fy, w, h, z = 1] = f, W = innerWidth, H = innerHeight, zoom = W > H ? z : 1;   // zoom only on wide screens
-  const s = Math.max(W / w, H / h) * zoom, iw = w * s, ih = h * s;
+  const [fx, fy, w, h] = f, W = innerWidth, H = innerHeight;
+  const s = Math.max(W / w, H / h), iw = w * s, ih = h * s;
   const px = iw > W + 1 ? Math.min(1, Math.max(0, (fx * iw - W / 2) / (iw - W))) : 0.5;
-  const py = ih > H + 1 ? Math.min(1, Math.max(0, (fy * ih - H * 0.4) / (ih - H))) : 0.5;
+  const py = ih > H + 1 ? Math.min(1, Math.max(0, (fy * ih - H / 3) / (ih - H))) : 0.5;
   return `${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%`;
 }
-function sizeFor(src) {
-  const f = (window.FOCUS || {})[src];
-  if (!f || !f[4]) return "";
-  if (innerWidth <= innerHeight) return "";
-  const [, , w, h, zoom] = f, s = Math.max(innerWidth / w, innerHeight / h) * zoom;
-  return `${Math.round(w * s)}px ${Math.round(h * s)}px`;
-}
 function placeImage(el, src) {
-  const pos = posFor(src), size = sizeFor(src);
+  const pos = posFor((isPhone() && MOBILE_SRC[src]) || src);
   if (pos) el.style.setProperty("--pos", pos); else el.style.removeProperty("--pos");
-  if (size) el.style.setProperty("--size", size); else el.style.removeProperty("--size");
 }
 function setImage(el, src) {
   el.dataset.src = src;
@@ -351,11 +345,24 @@ const EDITORIAL_LIST = [
   { slug: "icon-vogue-portugal",             title: "iCon, Vogue Portugal (2024)",             img: "images/editorial-web/icon-vogue-portugal.jpg" },
   { slug: "gq-korea-re-office",              title: "GQ Korea (2024)",                         img: "images/editorial-web/gq-korea.jpg" },
 ];
+/* Hand-picked homepage photos where the automatic pick isn't the strongest frame:
+   wide = desktop background, tall = phone background (photo numbers in the project). */
+const PICKS = {
+  "gq-portugal-after-the-break": { tall: "07" },
+  "gq-korea-re-office":          { tall: "01" },
+  "the-isolette25-2":            { tall: "06" },        // the cover has the logo across it
+  "prozis":                      { wide: "01" },        // the wide one cuts her head off
+};
+const pickSrc = (k, which) => PICKS[k] && PICKS[k][which] && `images/projects/${window.PROJECTS[k].folder}/${PICKS[k][which]}.jpg`;
 const CATEGORIES = window.CATEGORIES.map((c) => {
   const keys = window.CATEGORY_ORDER[c.id].filter((k) => window.PROJECTS[k]);
   const projects = c.id === "editorial"
     ? EDITORIAL_LIST
-    : keys.slice(0, LIST_LENGTH).map((k) => ({ slug: k, title: window.projectName(k), img: window.projectBackdrop(k) }));
+    : keys.slice(0, LIST_LENGTH).map((k) => ({ slug: k, title: window.projectName(k), img: pickSrc(k, "wide") || window.projectBackdrop(k) }));
+  projects.forEach((p) => {                               // phones: the project's portrait cover
+    const tall = pickSrc(p.slug, "tall") || window.projectCover(p.slug).img;
+    if (!MOBILE_SRC[p.img] && p.img !== tall) MOBILE_SRC[p.img] = tall;
+  });
   return { id: c.id, label: c.label, count: keys.length, href: c.href, img: projects[0].img, projects };
 });
 
