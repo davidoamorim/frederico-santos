@@ -141,7 +141,7 @@
   }
 </style>
 </head>
-<body>
+<body data-cat="editorial">
 
 <header class="header" id="header">
   <a class="header__name" href="index.html">Frederico Santos</a>
@@ -171,36 +171,27 @@
   <ul class="menu__list" id="menuList"></ul>
 </div>
 
+<script src="data/projects.js"></script>
+<script src="data/catalog.js"></script>
 <script>
 /* ============================================================
-   CONTENT — edit here. Cards appear in this order.
+   CONTENT comes from data/projects.js + data/catalog.js.
+   This one file serves every category: <body data-cat="…"> picks which.
+   (campaign.html, testshoot.html and e-commerce.html are copies with a different data-cat.)
    ============================================================ */
-const CATEGORY = { label: "Editorial", count: 29 };
+const CAT_ID = document.body.dataset.cat || "editorial";
+const CAT = window.CATEGORIES.find((c) => c.id === CAT_ID);
+const KEYS = window.CATEGORY_ORDER[CAT_ID].filter((k) => window.PROJECTS[k]);
+const CATEGORY = { label: CAT.label, count: KEYS.length };
+document.title = `${CAT.label} — Frederico Santos`;
 
-const NAV = [
-  { label: "Editorial",  href: "editorial.html", current: true },
-  { label: "Campaign",   href: "#" },
-  { label: "Testshoot",  href: "#" },
-  { label: "E-Commerce", href: "#" },
-];
+const NAV = window.CATEGORIES.map((c) => ({ label: c.label, href: c.href, current: c.id === CAT_ID }));
 
-/* img   = cover (from Figma)
-   hover = second photo from the same shoot, shown on hover (from fredericcosantos.com)
-   Full galleries for each project are in images/projects/<project>/ */
-const PROJECTS = [
-  { title: "Vogue Portugal",  sub: "Ponto de Partida", year: "2024", href: "project.html?p=vogue-portugal-ponto-de-partida",
-    img: "images/editorial-grid/01-vogue-portugal-ponto-de-partida.jpg", hover: "images/projects/vogue-portugal-ponto-de-partida/12.jpg" },
-  { title: "GQ Portugal",     sub: "After the Break",  year: "2025", href: "project.html?p=gq-portugal-after-the-break",
-    img: "images/editorial-grid/02-gq-portugal-after-the-break.jpg",     hover: "images/projects/gq-portugal-after-the-break/07.jpg" },
-  { title: "GQ Korea",        sub: "Re-Office",        year: "2024", href: "project.html?p=gq-korea-re-office",
-    img: "images/editorial-grid/03-gq-korea-re-office.jpg",              hover: "images/projects/gq-korea-re-office/08.jpg" },
-  { title: "Vogue Portugal",  sub: "iCon",             year: "2024", href: "project.html?p=icon-vogue-portugal",
-    img: "images/editorial-grid/04-black-and-white-hat.jpg",             hover: "images/projects/icon-vogue-portugal/04.jpg" },
-  { title: "Schön! Magazine", sub: "Saudade",          year: "2024", href: "project.html?p=schon-magazine-saudade",
-    img: "images/editorial-grid/05-sunset.jpg",                          hover: "images/projects/schon-magazine-2024/02.jpg" },
-  { title: "Schön! Magazine", sub: "TNUC",             year: "2025", href: "project.html?p=tnuc-schon",
-    img: "images/editorial-grid/06-schon-magazine-tnuc.jpg",             hover: "images/projects/tnuc-schon/07.jpg" },
-];
+/* img = cover, hover = second photo shown on hover (see projectCover in data/catalog.js) */
+const CARDS = KEYS.map((k) => {
+  const p = window.PROJECTS[k], c = window.projectCover(k);
+  return { title: p.publication, sub: p.title, year: String(p.year || ""), href: `project.html?p=${k}`, img: c.img, hover: c.hover };
+});
 
 /* ============================================================ */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -212,7 +203,7 @@ document.getElementById("nav").innerHTML = NAV.map(navItem).join("");
 document.getElementById("menuList").innerHTML = NAV.map(navItem).join("") +
   `<li class="menu__small"><a href="index.html#contact">Contact</a><a href="about.html">Info</a></li>`;
 
-document.getElementById("grid").innerHTML = PROJECTS.map((p, i) => `
+document.getElementById("grid").innerHTML = CARDS.map((p, i) => `
   <li class="card">
     <a href="${p.href}">
       <div class="card__media">

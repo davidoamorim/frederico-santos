@@ -262,6 +262,8 @@
   <a href="about.html">Info</a>
 </div>
 
+<script src="data/projects.js"></script>
+<script src="data/catalog.js"></script>
 <script>
 /* ============================================================
    CONTENT — swap in real images per category / per project.
@@ -307,41 +309,24 @@ function setImage(el, src) {
 const isPhone = () => matchMedia("(max-width: 820px)").matches;
 const srcFor = (src) => (isPhone() && MOBILE_SRC[src]) || src;
 
-const CATEGORIES = [
-  {
-    id: "editorial", label: "Editorial", count: 29, img: "images/editorial-web/tnuc-schon.jpg", href: "editorial.html",
-    projects: [
-      { slug: "tnuc-schon", title: "TNUC, Schön! Magazine (2025)",            img: "images/editorial-web/tnuc-schon.jpg" },
-      { slug: "gq-portugal-after-the-break", title: "GQ Portugal, After the Break (2025)",     img: "images/editorial-web/gq-portugal-after-the-break.jpg" },
-      { slug: "vogue-portugal-ponto-de-partida", title: "Vogue Portugal, Ponto de Partida (2024)", img: "images/editorial-web/vogue-portugal-ponto-de-partida.jpg" },
-      { slug: "icon-vogue-portugal", title: "iCon, Vogue Portugal (2024)",             img: "images/editorial-web/icon-vogue-portugal.jpg" },
-      { slug: "gq-korea-re-office", title: "GQ Korea (2024)",                         img: "images/editorial-web/gq-korea.jpg" },
-    ],
-  },
-  {
-    id: "campaign", label: "Campaign", count: 17, img: "images/intro/86.jpg", href: "#campaign",
-    projects: [
-      { title: "Campaign Project One (2025)",   img: "images/intro/86.jpg" },
-      { title: "Campaign Project Two (2024)",   img: "images/intro/92.jpg" },
-      { title: "Campaign Project Three (2024)", img: "images/intro/83.jpg" },
-    ],
-  },
-  {
-    id: "testshoot", label: "Testshoot", count: 21, img: "images/intro/89.jpg", href: "#testshoot",
-    projects: [
-      { title: "Testshoot One (2025)",   img: "images/intro/89.jpg" },
-      { title: "Testshoot Two (2025)",   img: "images/intro/90.jpg" },
-      { title: "Testshoot Three (2024)", img: "images/intro/117.jpg" },
-    ],
-  },
-  {
-    id: "ecommerce", label: "E-Commerce", count: 10, img: "images/intro/87.jpg", href: "#e-commerce",
-    projects: [
-      { title: "E-Commerce Client One (2025)", img: "images/intro/87.jpg" },
-      { title: "E-Commerce Client Two (2024)", img: "images/intro/91.jpg" },
-    ],
-  },
+/* Categories + the projects listed under them come from data/catalog.js.
+   Editorial keeps its hand-picked list and wide backgrounds; the others list their first
+   projects, each with a full-screen photo from that shoot. */
+const LIST_LENGTH = 5;                                    // projects listed under a category
+const EDITORIAL_LIST = [
+  { slug: "tnuc-schon",                      title: "TNUC, Schön! Magazine (2025)",            img: "images/editorial-web/tnuc-schon.jpg" },
+  { slug: "gq-portugal-after-the-break",     title: "GQ Portugal, After the Break (2025)",     img: "images/editorial-web/gq-portugal-after-the-break.jpg" },
+  { slug: "vogue-portugal-ponto-de-partida", title: "Vogue Portugal, Ponto de Partida (2024)", img: "images/editorial-web/vogue-portugal-ponto-de-partida.jpg" },
+  { slug: "icon-vogue-portugal",             title: "iCon, Vogue Portugal (2024)",             img: "images/editorial-web/icon-vogue-portugal.jpg" },
+  { slug: "gq-korea-re-office",              title: "GQ Korea (2024)",                         img: "images/editorial-web/gq-korea.jpg" },
 ];
+const CATEGORIES = window.CATEGORIES.map((c) => {
+  const keys = window.CATEGORY_ORDER[c.id].filter((k) => window.PROJECTS[k]);
+  const projects = c.id === "editorial"
+    ? EDITORIAL_LIST
+    : keys.slice(0, LIST_LENGTH).map((k) => ({ slug: k, title: window.projectName(k), img: window.projectBackdrop(k) }));
+  return { id: c.id, label: c.label, count: keys.length, href: c.href, img: projects[0].img, projects };
+});
 
 /* ============================================================ */
 const $ = (s) => document.querySelector(s);
