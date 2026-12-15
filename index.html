@@ -264,6 +264,7 @@
 
 <script src="data/projects.js"></script>
 <script src="data/catalog.js"></script>
+<script src="data/focus.js"></script>
 <script>
 /* ============================================================
    CONTENT — swap in real images per category / per project.
@@ -301,12 +302,32 @@ const MOBILE_SRC = {
   "images/intro/116.jpg": "images/mobile/tnuc-schon.jpg",
   "images/editorial-web/tnuc-schon.jpg": "images/mobile/tnuc-schon.jpg",
 };
+// crop a full-screen photo around its subject (data/focus.js): the face/subject sits at the
+// middle of the screen across, and 40% down, as far as the photo allows
+function posFor(src) {
+  const f = (window.FOCUS || {})[src];
+  if (!f) return "";
+  const [fx, fy, w, h] = f, W = innerWidth, H = innerHeight;
+  const s = Math.max(W / w, H / h), iw = w * s, ih = h * s;
+  const px = iw > W + 1 ? Math.min(1, Math.max(0, (fx * iw - W / 2) / (iw - W))) : 0.5;
+  const py = ih > H + 1 ? Math.min(1, Math.max(0, (fy * ih - H * 0.4) / (ih - H))) : 0.5;
+  return `${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%`;
+}
 function setImage(el, src) {
+  el.dataset.src = src;
+  const pos = posFor(src);
+  if (pos) el.style.setProperty("--pos", pos); else el.style.removeProperty("--pos");
   el.style.setProperty("--img", `url("${src}")`);
   if (MOBILE_SRC[src]) el.style.setProperty("--mimg", `url("${MOBILE_SRC[src]}")`);
   else el.style.removeProperty("--mimg");
 }
 const isPhone = () => matchMedia("(max-width: 820px)").matches;
+addEventListener("resize", () => {
+  document.querySelectorAll(".bg__layer[data-src]").forEach((el) => {
+    const pos = posFor(el.dataset.src);
+    if (pos) el.style.setProperty("--pos", pos);
+  });
+});
 const srcFor = (src) => (isPhone() && MOBILE_SRC[src]) || src;
 
 /* Categories + the projects listed under them come from data/catalog.js.
