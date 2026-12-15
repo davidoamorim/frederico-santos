@@ -76,7 +76,7 @@
   .bg { position: absolute; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; }
   .bg__layer {
     position: absolute; inset: 0; background-image: var(--img);
-    background-size: cover; background-position: var(--pos, center);
+    background-size: var(--size, cover); background-position: var(--pos, center); background-repeat: no-repeat;
     opacity: 0; transform: scale(1.03);
     transition: opacity var(--fade) var(--ease), transform 1.4s var(--ease);
   }
@@ -306,18 +306,31 @@ const MOBILE_SRC = {
 /* Editorial crop, from data/focus.js (where the face / subject is in each photo):
    the subject is centred across, with the eyes about a third of the way down, like a magazine
    page; never further than the photo allows. Photos without data stay centred. */
-function posFor(src) {
+// returns the photo's size and position (px) so it fills the visible screen, never more
+function cropFor(src, box) {
   const f = (window.FOCUS || {})[src];
-  if (!f) return "";
-  const [fx, fy, w, h] = f, W = innerWidth, H = innerHeight;
-  const s = Math.max(W / w, H / h), iw = w * s, ih = h * s;
-  const px = iw > W + 1 ? Math.min(1, Math.max(0, (fx * iw - W / 2) / (iw - W))) : 0.5;
-  const py = ih > H + 1 ? Math.min(1, Math.max(0, (fy * ih - H / 3) / (ih - H))) : 0.5;
-  return `${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%`;
+  if (!f) return null;
+  const [fx, fy, w, h] = f, { W, top, visH } = box;
+  const s = Math.max(W / w, visH / h), iw = w * s, ih = h * s;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  // across: subject in the middle; down: eyes a third of the way down the screen
+  const x = clamp(W / 2 - fx * iw, W - iw, 0);
+  const y = clamp(top + visH / 3 - fy * ih, top + visH - ih, top);
+  return { size: `${Math.ceil(iw)}px ${Math.ceil(ih)}px`, pos: `${Math.round(x)}px ${Math.round(y)}px` };
+}
+// the part of the photo layer that is on screen: on iPhone the layer is taller than the
+// screen by --under and the page starts scrolled down by that much, so its top strip is hidden
+function bgBox() {
+  const el = document.getElementById("bg");
+  const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
+  const ios = document.documentElement.classList.contains("ios-under");
+  const top = ios ? Math.min(H / 2, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--under")) || 0) : 0;
+  return { W, H, top, visH: H - top };
 }
 function placeImage(el, src) {
-  const pos = posFor((isPhone() && MOBILE_SRC[src]) || src);
-  if (pos) el.style.setProperty("--pos", pos); else el.style.removeProperty("--pos");
+  const c = cropFor((isPhone() && MOBILE_SRC[src]) || src, bgBox());
+  if (c) { el.style.setProperty("--pos", c.pos); el.style.setProperty("--size", c.size); }
+  else { el.style.removeProperty("--pos"); el.style.removeProperty("--size"); }
 }
 function setImage(el, src) {
   el.dataset.src = src;
@@ -327,11 +340,10 @@ function setImage(el, src) {
   else el.style.removeProperty("--mimg");
 }
 const isPhone = () => matchMedia("(max-width: 820px)").matches;
-addEventListener("resize", () => {
-  document.querySelectorAll(".bg__layer[data-src]").forEach((el) => {
-    placeImage(el, el.dataset.src);
-  });
-});
+const replaceAll = () => document.querySelectorAll(".bg__layer[data-src]").forEach((el) => placeImage(el, el.dataset.src));
+addEventListener("resize", replaceAll);
+addEventListener("load", replaceAll);
+document.addEventListener("DOMContentLoaded", () => setTimeout(replaceAll, 0));   // once the iPhone strip height is known
 const srcFor = (src) => (isPhone() && MOBILE_SRC[src]) || src;
 
 /* Categories + the projects listed under them come from data/catalog.js.
